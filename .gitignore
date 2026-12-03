@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+#EEG Raw Datasets
+data/
+*.edf
+*.csv
