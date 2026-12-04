@@ -9,6 +9,7 @@ from sklearn.metrics import accuracy_score, f1_score
 from sklearn.model_selection import LeaveOneGroupOut
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.svm import SVC
 from xgboost import XGBClassifier
 import mne
@@ -78,7 +79,7 @@ def run_benchmark():
     X_te_hyb = np.hstack([X_te_csp, X_te_bp])
 
     svm_pipe = make_pipeline(
-        StandardScaler(), SVC(C=1.0, kernel="rbf", probability=True)
+        StandardScaler(), CalibratedClassifierCV(SVC(C=1.0, kernel="rbf"), ensemble=False)
     )
     svm_pipe.fit(X_tr_hyb, y_tr)
     p3 = svm_pipe.predict(X_te_hyb)
@@ -97,23 +98,19 @@ def run_benchmark():
     )
   print("==============================================================\n")
 
-  # Fit and save the Hybrid CSP + Bandpower + SVM pipeline on all 10 subjects
+# Fit and save the winning Bandpower + XGBoost model on all 10 subjects
   os.makedirs("models", exist_ok=True)
-  final_csp = CSP(n_components=6, reg="ledoit_wolf", log=True)
-  X_csp_all = final_csp.fit_transform(X_raw, y)
-  X_hyb_all = np.hstack([X_csp_all, X_band])
-
-  final_svm = make_pipeline(
-      StandardScaler(), SVC(C=1.0, kernel="rbf", probability=True)
+  best_model = XGBClassifier(
+      n_estimators=100,
+      max_depth=4,
+      learning_rate=0.05,
+      subsample=0.8,
+      random_state=42,
+      eval_metric="logloss",
   )
-  final_svm.fit(X_hyb_all, y)
-
-  joblib.dump(
-      {"csp": final_csp, "classifier": final_svm},
-      "models/hybrid_eeg_pipeline.joblib",
-  )
-  print("Saved final hybrid pipeline to models/hybrid_eeg_pipeline.joblib")
-
+  best_model.fit(X_band, y)
+  joblib.dump(best_model, "models/best_eeg_model.joblib")
+  print("Saved winning model to models/best_eeg_model.joblib")
 
 if __name__ == "__main__":
   run_benchmark()
