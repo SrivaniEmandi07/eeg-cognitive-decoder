@@ -46,15 +46,18 @@ To test whether restricting signals strictly to the sensorimotor Mu/Beta band (`
 eeg-cognitive-decoder/
 ├── .streamlit/
 │   └── config.toml               # Dark theme settings
+├── assets/
+│   └── feature_importance_topomap.png
 ├── models/
 │   └── best_eeg_model.joblib     # Trained XGBoost model
 ├── src/
 │   ├── preprocess.py             # EEGBCI loading, notch & bandpass filtering
 │   ├── features.py               # Welch PSD relative bandpower extraction
 │   └── train.py                  # 10-subject LOSO evaluation & model saving
+├── api.py                        # FastAPI REST inference service (/health, /predict)
 ├── app.py                        # Streamlit + Plotly + MNE topomap dashboard
+├── experiments.py                # Filter ablation & feature importance study
 └── requirements.txt              # Python dependencies
-
 ```
 
 ## Local Setup
@@ -81,3 +84,7 @@ Start the dashboard locally:
 streamlit run app.py
 ```
 
+Start the FastAPI inference server locally:
+
+```bash
+uvicorn api:app --reload
