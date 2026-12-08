@@ -5,6 +5,7 @@ Live Demo: https://neurodecode-eeg.streamlit.app
 A machine learning pipeline and interactive dashboard for decoding motor imagery tasks (imagined fists vs. imagined feet) from 64-channel EEG signals. Trained and evaluated on the PhysioNet EEG Motor Movement/Imagery Dataset using Leave-One-Subject-Out (LOSO) cross-validation.
 
 ## Overview
+Built while preparing for NeuroHack 2027 (IIT Madras), NeuroDecode explores real-world neural signal processing rather than clean benchmark datasets. Conventional Brain-Computer Interfaces (BCIs) require lengthy per-user calibration sessions because brainwave patterns shift across individuals—this project prototypes a calibration-free pipeline that decodes motor imagery states on completely unseen subjects from 64-channel EEG signals.
 
 EEG signals vary noticeably across individuals due to differences in skull conductivity, head geometry, and sensor placement. Instead of splitting trials randomly across the same subjects—which leaks subject-specific patterns into the test set—this project evaluates every model on completely unseen subjects using 10-subject LOSO cross-validation.
 
