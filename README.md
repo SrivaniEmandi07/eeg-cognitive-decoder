@@ -24,6 +24,22 @@ The pipeline processes 2-second motor imagery windows (160 Hz) through:
 
 Common Spatial Patterns (CSP) struggled to generalize across unseen subjects because spatial covariance matrices shift between individuals. Normalizing power across frequency bands gave XGBoost better cross-subject stability.
 
+## Filter & Feature Ablation Study (`experiments.py`)
+
+To test whether restricting signals strictly to the sensorimotor Mu/Beta band (`8–30 Hz`) improves cross-subject generalization, both spatial filtering (`CSP + LDA`) and spectral gradient boosting (`XGBoost`) were evaluated across the same 10-subject LOSO splits:
+
+| Pipeline | Passband | LOSO Accuracy | Macro F1 |
+| :--- | :---: | :---: | :---: |
+| **XGBoost (320 features)** | **0.5–45 Hz** | **62.33% ± 3.35%** | **0.6113** |
+| XGBoost (128 Mu/Beta features) | 8–30 Hz | 56.33% ± 11.59% | 0.5459 |
+| CSP + LDA (6 components) | 8–30 Hz | 54.00% ± 4.90% | 0.4690 |
+| CSP + LDA (6 components) | 0.5–45 Hz | 48.33% ± 5.00% | 0.3817 |
+
+* **Why 8–30 Hz helped CSP:** Removing slow Delta drift (`0.5–8 Hz`) prevented large-amplitude low-frequency artifacts from distorting CSP covariance matrices (+5.67% gain).
+* **Why 0.5–45 Hz helped XGBoost:** Full-spectrum relative bandpower preserved cross-band normalization context across Delta, Theta, and Gamma bands, keeping inter-subject variance tight (`±3.35%`).
+
+![XGBoost Feature Importance Topomap](assets/feature_importance_topomap.png)
+
 ## Project Structure
 
 ```text
